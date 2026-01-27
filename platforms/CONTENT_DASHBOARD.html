@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Creation Dashboard - Weekly Planner</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0f1419;
+            --bg-card: #1a1f2e;
+            --bg-card-hover: #242b3d;
+            --text-primary: #e7e9ea;
+            --text-secondary: #8b98a5;
+            --accent-blue: #1d9bf0;
+            --accent-green: #00ba7c;
+            --accent-orange: #ff7a00;
+            --accent-purple: #7856ff;
+            --accent-red: #f91880;
+            --accent-yellow: #ffd400;
+            --border-color: #2f3542;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .time-badge {
+            display: inline-block;
+            background: var(--bg-card);
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .time-badge span {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        /* Stats Overview */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Day Schedule Cards */
+        .day-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .day-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .day-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .day-focus {
+            display: flex;
+            gap: 8px;
+        }
+
+        .focus-tag {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .focus-tag.youtube { background: rgba(255, 0, 0, 0.2); color: #ff4444; }
+        .focus-tag.linkedin { background: rgba(0, 119, 181, 0.2); color: #0077b5; }
+        .focus-tag.twitter { background: rgba(29, 155, 240, 0.2); color: #1d9bf0; }
+        .focus-tag.medium { background: rgba(0, 0, 0, 0.3); color: #00ab6c; }
+        .focus-tag.reddit { background: rgba(255, 69, 0, 0.2); color: #ff4500; }
+        .focus-tag.podcast { background: rgba(120, 86, 255, 0.2); color: #7856ff; }
+
+        .day-body {
+            padding: 25px;
+        }
+
+        /* Time Blocks */
+        .time-block {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 20px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .time-block:last-child {
+            border-bottom: none;
+        }
+
+        .time-slot {
+            color: var(--accent-blue);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .task-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-platform {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .task-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .task-checklist {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .task-checklist li {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        /* Tips Section */
+        .tips-panel {
+            background: linear-gradient(135deg, rgba(29, 155, 240, 0.1), rgba(120, 86, 255, 0.1));
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .tips-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tips-title svg {
+            color: var(--accent-yellow);
+        }
+
+        .tips-list {
+            list-style: none;
+        }
+
+        .tips-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .tips-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--accent-green);
+        }
+
+        /* Platform Guide Cards */
+        .platform-guides {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .platform-guide {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .platform-guide-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .platform-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .platform-icon.youtube { background: rgba(255, 0, 0, 0.2); }
+        .platform-icon.linkedin { background: rgba(0, 119, 181, 0.2); }
+        .platform-icon.twitter { background: rgba(29, 155, 240, 0.2); }
+        .platform-icon.medium { background: rgba(0, 171, 108, 0.2); }
+        .platform-icon.reddit { background: rgba(255, 69, 0, 0.2); }
+        .platform-icon.podcast { background: rgba(120, 86, 255, 0.2); }
+
+        .platform-guide-body {
+            padding: 20px;
+        }
+
+        .guide-section {
+            margin-bottom: 20px;
+        }
+
+        .guide-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .guide-section h4 {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .guide-section ul {
+            list-style: none;
+        }
+
+        .guide-section li {
+            padding: 8px 0;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .guide-section li:last-child {
+            border-bottom: none;
+        }
+
+        /* Weekly Overview */
+        .weekly-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .weekly-day {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .weekly-day:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .weekly-day.today {
+            border-color: var(--accent-green);
+            background: rgba(0, 186, 124, 0.1);
+        }
+
+        .weekly-day .day-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .weekly-day .content-count {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .weekly-day .content-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Content Breakdown */
+        .content-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .breakdown-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .breakdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .breakdown-title {
+            font-weight: 600;
+        }
+
+        .breakdown-count {
+            background: var(--accent-blue);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .breakdown-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Progress Tracker */
+        .progress-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .reset-btn {
+            padding: 8px 16px;
+            background: var(--accent-red);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .progress-item {
+            background: var(--bg-dark);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .progress-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-green);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Checklist Section */
+        .checklist-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .checklist-day {
+            margin-bottom: 25px;
+        }
+
+        .checklist-day-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .checklist-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checklist-item:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .checklist-item.completed {
+            opacity: 0.6;
+        }
+
+        .checklist-item.completed .item-text {
+            text-decoration: line-through;
+        }
+
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .checklist-item.completed .checkbox {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .checkbox svg {
+            display: none;
+            color: white;
+            width: 14px;
+            height: 14px;
+        }
+
+        .checklist-item.completed .checkbox svg {
+            display: block;
+        }
+
+        .item-text {
+            flex: 1;
+        }
+
+        .item-platform {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .weekly-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .time-block {
+                grid-template-columns: 1fr;
+            }
+
+            .day-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+
+            .tab-btn, .reset-btn {
+                display: none;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .day-card {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Quick Tips Accordion */
+        .accordion {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 18px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .accordion-header:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .accordion-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .accordion-icon {
+            transition: transform 0.3s;
+        }
+
+        .accordion.open .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .accordion.open .accordion-content {
+            max-height: 1000px;
+        }
+
+        .accordion-body {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Content Creation Command Center</h1>
+            <p>Your weekly content production workflow - structured for maximum output</p>
+            <div class="time-badge">
+                Daily Window: <span>6:00 AM - 11:00 AM</span> (5 hours/day = 35 hours/week)
+            </div>
+        </header>
+
+        <!-- Weekly Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="number" style="color: var(--accent-blue);">35</div>
+                <div class="label">Hours/Week Available</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" style="color: var(--accent-green);">40+</div>
+                <div class="label">Content Pieces/Week</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" style="color: var(--accent-orange);">6</div>
+                <div class="label">Platforms</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" style="color: var(--accent-purple);">3</div>
+                <div class="label">Podcasts/Month</div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="weekly">Weekly Overview</button>
+            <button class="tab-btn" data-tab="monday">Monday</button>
+            <button class="tab-btn" data-tab="tuesday">Tuesday</button>
+            <button class="tab-btn" data-tab="wednesday">Wednesday</button>
+            <button class="tab-btn" data-tab="thursday">Thursday</button>
+            <button class="tab-btn" data-tab="friday">Friday</button>
+            <button class="tab-btn" data-tab="saturday">Saturday</button>
+            <button class="tab-btn" data-tab="sunday">Sunday</button>
+            <button class="tab-btn" data-tab="guides">Platform Guides</button>
+            <button class="tab-btn" data-tab="checklist">Weekly Checklist</button>
+        </div>
+
+        <!-- Weekly Overview Tab -->
+        <div id="weekly" class="tab-content active">
+            <h2 style="margin-bottom: 20px; font-size: 1.5rem;">Weekly Content Distribution</h2>
+
+            <div class="weekly-grid">
+                <div class="weekly-day" onclick="switchTab('monday')">
+                    <div class="day-name">MON</div>
+                    <div class="content-count">8</div>
+                    <div class="content-label">pieces</div>
+                </div>
+                <div class="weekly-day" onclick="switchTab('tuesday')">
+                    <div class="day-name">TUE</div>
+                    <div class="content-count">7</div>
+                    <div class="content-label">pieces</div>
+                </div>
+                <div class="weekly-day" onclick="switchTab('wednesday')">
+                    <div class="day-name">WED</div>
+                    <div class="content-count">8</div>
+                    <div class="content-label">pieces</div>
+                </div>
+                <div class="weekly-day" onclick="switchTab('thursday')">
+                    <div class="day-name">THU</div>
+                    <div class="content-count">7</div>
+                    <div class="content-label">pieces</div>
+                </div>
+                <div class="weekly-day" onclick="switchTab('friday')">
+                    <div class="day-name">FRI</div>
+                    <div class="content-count">6</div>
+                    <div class="content-label">pieces</div>
+                </div>
+                <div class="weekly-day" onclick="switchTab('saturday')">
+                    <div class="day-name">SAT</div>
+                    <div class="content-count">5</div>
+                    <div class="content-label">pieces</div>
+                </div>
+                <div class="weekly-day" onclick="switchTab('sunday')">
+                    <div class="day-name">SUN</div>
+                    <div class="content-count">4</div>
+                    <div class="content-label">pieces</div>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 15px;">Weekly Content Targets</h3>
+            <div class="content-breakdown">
+                <div class="breakdown-card">
+                    <div class="breakdown-header">
+                        <span class="breakdown-title">📝 Written Content</span>
+                        <span class="breakdown-count">18-24/week</span>
+                    </div>
+                    <div class="breakdown-items">
+                        <div class="breakdown-item">
+                            <span>Medium Blogs</span>
+                            <span style="color: var(--accent-green);">2-3</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span>Twitter Threads</span>
+                            <span style="color: var(--accent-blue);">2-3</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span>Twitter Article</span>
+                            <span style="color: var(--accent-blue);">1</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span>LinkedIn Articles</span>
+                            <span style="color: var(--accent-purple);">2</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span>LinkedIn Posts</span>
+                            <span style="color: var(--accent-purple);">3-5</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span>Reddit Posts</span>
+                            <span style="color: var(--accent-orange);">7-14</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="breakdown-card">
+                    <div class="breakdown-header">
+                        <span class="breakdown-title">🎬 Video Content</span>
+                        <span class="breakdown-count">8-11/week</span>
+                    </div>
+                    <div class="breakdown-items">
+                        <div class="breakdown-item">
+                            <span>YouTube Shorts</span>
+                            <span style="color: var(--accent-red);">7-10</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span>LinkedIn Long Video</span>
+                            <span style="color: var(--accent-purple);">1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="breakdown-card">
+                    <div class="breakdown-header">
+                        <span class="breakdown-title">🎙️ Audio Content</span>
+                        <span class="breakdown-count">~3/month</span>
+                    </div>
+                    <div class="breakdown-items">
+                        <div class="breakdown-item">
+                            <span>YouTube Podcast</span>
+                            <span style="color: var(--accent-purple);">1 per 10 days</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="breakdown-card">
+                    <div class="breakdown-header">
+                        <span class="breakdown-title">💬 Engagement</span>
+                        <span class="breakdown-count">210+/week</span>
+                    </div>
+                    <div class="breakdown-items">
+                        <div class="breakdown-item">
+                            <span>Twitter Replies</span>
+                            <span style="color: var(--accent-blue);">30+/day</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Time Allocation -->
+            <h3 style="margin-bottom: 15px;">Time Allocation Strategy</h3>
+            <div class="breakdown-card" style="margin-bottom: 30px;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <th style="text-align: left; padding: 12px; color: var(--text-secondary);">Day</th>
+                            <th style="text-align: left; padding: 12px; color: var(--text-secondary);">Focus</th>
+                            <th style="text-align: left; padding: 12px; color: var(--text-secondary);">Primary Content</th>
+                            <th style="text-align: center; padding: 12px; color: var(--text-secondary);">Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 600;">Monday</td>
+                            <td style="padding: 12px;"><span class="focus-tag medium">Medium</span> <span class="focus-tag youtube">YouTube</span></td>
+                            <td style="padding: 12px;">Blog + 2 Shorts + Twitter Thread</td>
+                            <td style="padding: 12px; text-align: center;">5h</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 600;">Tuesday</td>
+                            <td style="padding: 12px;"><span class="focus-tag linkedin">LinkedIn</span> <span class="focus-tag youtube">YouTube</span></td>
+                            <td style="padding: 12px;">LinkedIn Article + Video + 2 Shorts</td>
+                            <td style="padding: 12px; text-align: center;">5h</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 600;">Wednesday</td>
+                            <td style="padding: 12px;"><span class="focus-tag podcast">Podcast</span> <span class="focus-tag medium">Medium</span></td>
+                            <td style="padding: 12px;">Podcast Research/Recording + Blog</td>
+                            <td style="padding: 12px; text-align: center;">5h</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 600;">Thursday</td>
+                            <td style="padding: 12px;"><span class="focus-tag twitter">Twitter</span> <span class="focus-tag linkedin">LinkedIn</span></td>
+                            <td style="padding: 12px;">Twitter Article + LinkedIn Article + Thread</td>
+                            <td style="padding: 12px; text-align: center;">5h</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 600;">Friday</td>
+                            <td style="padding: 12px;"><span class="focus-tag youtube">YouTube</span> <span class="focus-tag reddit">Reddit</span></td>
+                            <td style="padding: 12px;">3 Shorts + Reddit Deep Posts + LI Post</td>
+                            <td style="padding: 12px; text-align: center;">5h</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 600;">Saturday</td>
+                            <td style="padding: 12px;"><span class="focus-tag youtube">YouTube</span> <span class="focus-tag twitter">Twitter</span></td>
+                            <td style="padding: 12px;">2 Shorts + Thread + Batch Engagement</td>
+                            <td style="padding: 12px; text-align: center;">5h</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; font-weight: 600;">Sunday</td>
+                            <td style="padding: 12px;"><span class="focus-tag medium">Planning</span></td>
+                            <td style="padding: 12px;">Week Planning + Medium Blog Draft + 1 Short</td>
+                            <td style="padding: 12px; text-align: center;">5h</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Monday -->
+        <div id="monday" class="tab-content">
+            <div class="day-card">
+                <div class="day-header">
+                    <div>
+                        <div class="day-title">Monday - Content Kickoff</div>
+                        <div class="day-date">Primary Focus: Written Content + Video Foundation</div>
+                    </div>
+                    <div class="day-focus">
+                        <span class="focus-tag medium">Medium</span>
+                        <span class="focus-tag youtube">YouTube</span>
+                        <span class="focus-tag twitter">Twitter</span>
+                    </div>
+                </div>
+                <div class="day-body">
+                    <div class="time-block">
+                        <div class="time-slot">6:00 - 6:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Morning Engagement Warm-Up
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Respond to overnight comments, engage with 10-15 posts before creating content. This "warms up" the algorithm.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Check notifications & respond</li>
+                                <li>Leave 10 thoughtful comments on trending posts</li>
+                                <li>Reply to any DMs</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">6:30 - 8:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Medium Blog #1 (Full Article)
+                                <span class="task-platform" style="background: rgba(0, 171, 108, 0.2); color: #00ab6c;">Medium</span>
+                            </div>
+                            <div class="task-description">
+                                Write and polish your first Medium blog of the week. Aim for 1,200-1,800 words. This will also be repurposed into a Twitter thread.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Hook: First 3 lines critical - bold statement or question</li>
+                                <li>Structure: Subheadings every 200-300 words</li>
+                                <li>Format: Short paragraphs (2-3 sentences max)</li>
+                                <li>Tags: Use 5 tags from Medium's official directory</li>
+                                <li>SEO: Custom title in Story Settings → SEO Settings</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">8:30 - 9:15</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Twitter Thread (Repurposed from Blog)
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Convert blog into an 8-12 tweet thread. Different format, same core value.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Hook tweet: Bold claim + specific number creates curiosity</li>
+                                <li>Thread signal: Include "🧵" in first tweet</li>
+                                <li>Number tweets: 1/, 2/, 3/ format</li>
+                                <li>Final tweet: Clear CTA + engagement question</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">9:15 - 10:15</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                YouTube Shorts (2 Videos)
+                                <span class="task-platform" style="background: rgba(255, 0, 0, 0.2); color: #ff4444;">YouTube</span>
+                            </div>
+                            <div class="task-description">
+                                Record 2 YouTube Shorts. Can be derived from blog topic or standalone tips.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Length: 15-35 seconds optimal</li>
+                                <li>Hook: First 3 seconds CRITICAL - pattern interrupt</li>
+                                <li>Format: Vertical 9:16</li>
+                                <li>Description: Include #shorts + 2-3 topic hashtags</li>
+                                <li>Loop: End should flow back to beginning</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:15 - 10:45</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Reddit Posts (1-2 Value Posts)
+                                <span class="task-platform" style="background: rgba(255, 69, 0, 0.2); color: #ff4500;">Reddit</span>
+                            </div>
+                            <div class="task-description">
+                                Post valuable content to relevant subreddits. Never promotional - pure value.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>90/10 Rule: 90% value, 10% (subtle) promotion max</li>
+                                <li>Format: Text posts feel most authentic</li>
+                                <li>Include: Discussion prompt at end</li>
+                                <li>Stay: Engaged in comments for 30+ min after posting</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:45 - 11:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Twitter Replies (Batch)
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Hit your 30+ reply target for the day. Quality over quantity.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Target: Large accounts in your niche</li>
+                                <li>Timing: Reply within 15 min of original post</li>
+                                <li>Never: Generic praise ("Great post!")</li>
+                                <li>Always: Add unique insight or experience</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="tips-panel">
+                        <div class="tips-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            Monday Pro Tips
+                        </div>
+                        <ul class="tips-list">
+                            <li>Medium blogs posted Tuesday-Thursday get highest engagement - schedule for tomorrow</li>
+                            <li>Twitter's "Golden Hour": First 2 hours determine everything - engage before posting</li>
+                            <li>YouTube Shorts can go viral days/weeks after posting - consistency > timing</li>
+                            <li>Reply-to-reply interaction = 75x multiplier on Twitter - keep conversations going</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin: 20px 0;">Monday Content Checklist</h3>
+            <div class="checklist-section">
+                <div class="checklist-items" id="monday-checklist">
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <span class="item-text">Morning engagement (10-15 comments)</span>
+                        <span class="item-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                    </div>
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <span class="item-text">Medium Blog #1 (1,200-1,800 words)</span>
+                        <span class="item-platform" style="background: rgba(0, 171, 108, 0.2); color: #00ab6c;">Medium</span>
+                    </div>
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <span class="item-text">Twitter Thread (8-12 tweets)</span>
+                        <span class="item-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                    </div>
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <span class="item-text">YouTube Short #1 (15-35 sec)</span>
+                        <span class="item-platform" style="background: rgba(255, 0, 0, 0.2); color: #ff4444;">YouTube</span>
+                    </div>
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <span class="item-text">YouTube Short #2 (15-35 sec)</span>
+                        <span class="item-platform" style="background: rgba(255, 0, 0, 0.2); color: #ff4444;">YouTube</span>
+                    </div>
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <span class="item-text">Reddit Post #1</span>
+                        <span class="item-platform" style="background: rgba(255, 69, 0, 0.2); color: #ff4500;">Reddit</span>
+                    </div>
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <span class="item-text">Reddit Post #2 (optional)</span>
+                        <span class="item-platform" style="background: rgba(255, 69, 0, 0.2); color: #ff4500;">Reddit</span>
+                    </div>
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <span class="item-text">Twitter Replies (30+)</span>
+                        <span class="item-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tuesday -->
+        <div id="tuesday" class="tab-content">
+            <div class="day-card">
+                <div class="day-header">
+                    <div>
+                        <div class="day-title">Tuesday - LinkedIn Power Day</div>
+                        <div class="day-date">Primary Focus: LinkedIn Article + Video + YouTube Shorts</div>
+                    </div>
+                    <div class="day-focus">
+                        <span class="focus-tag linkedin">LinkedIn</span>
+                        <span class="focus-tag youtube">YouTube</span>
+                    </div>
+                </div>
+                <div class="day-body">
+                    <div class="time-block">
+                        <div class="time-slot">6:00 - 6:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                LinkedIn & Twitter Engagement
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                            </div>
+                            <div class="task-description">
+                                Engage on LinkedIn (critical for algorithm) and continue Twitter presence.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>LinkedIn: Comment on 5-10 posts in your niche</li>
+                                <li>LinkedIn "Golden Hour": First 60-90 min of your post determines reach</li>
+                                <li>Twitter: Quick engagement round (10 comments)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">6:30 - 8:15</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                LinkedIn Article #1
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                            </div>
+                            <div class="task-description">
+                                Write your first LinkedIn article of the week. Focus on thought leadership that tackles questions your audience is asking.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Length: 1,000-2,500 words</li>
+                                <li>Headlines: Clear value proposition + keyword optimized</li>
+                                <li>Formatting: Use H2 headers, short paragraphs</li>
+                                <li>SEO: Keywords in title, intro, and subheadings</li>
+                                <li>CTA: Clear next step at the end</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">8:15 - 9:15</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                LinkedIn Long Video (Weekly)
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                            </div>
+                            <div class="task-description">
+                                Record and edit your weekly LinkedIn long-form video. Can be based on article topic.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Length: 30-90 seconds optimal (max 2 min)</li>
+                                <li>Format: Square (1:1) = 30% more engagement</li>
+                                <li>CAPTIONS: MANDATORY - 85% watch muted</li>
+                                <li>Hook: First 3 seconds critical - pattern interrupt</li>
+                                <li>Thumbnail: Custom upload (LinkedIn auto-generates poorly)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">9:15 - 10:15</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                YouTube Shorts (2 Videos)
+                                <span class="task-platform" style="background: rgba(255, 0, 0, 0.2); color: #ff4444;">YouTube</span>
+                            </div>
+                            <div class="task-description">
+                                Record 2 YouTube Shorts. Consider repurposing LinkedIn video concept.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Length: 15-35 seconds optimal</li>
+                                <li>Hook templates: "Stop doing X", "99% get this wrong"</li>
+                                <li>Visual variety: Change something every 3-5 seconds</li>
+                                <li>Goal: 70%+ viewer retention</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:15 - 10:45</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                LinkedIn Post + Reddit Posts
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                                <span class="task-platform" style="background: rgba(255, 69, 0, 0.2); color: #ff4500;">Reddit</span>
+                            </div>
+                            <div class="task-description">
+                                Write a LinkedIn short-form post and 1-2 Reddit posts.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>LinkedIn Post: 300-1,000 characters, white space, hook first line</li>
+                                <li>Reddit: Value-first, discussion prompt at end</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:45 - 11:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Twitter Replies
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Complete daily 30+ reply target.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tips-panel">
+                        <div class="tips-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            Tuesday Pro Tips
+                        </div>
+                        <ul class="tips-list">
+                            <li>LinkedIn videos get 1.4x more engagement than other post types</li>
+                            <li>Best LinkedIn posting times: 8-9 AM and 2-3 PM local time</li>
+                            <li>Document posts (carousels) generate 2-3x more dwell time</li>
+                            <li>Longer LinkedIn comments significantly increase visibility vs emoji reactions</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wednesday -->
+        <div id="wednesday" class="tab-content">
+            <div class="day-card">
+                <div class="day-header">
+                    <div>
+                        <div class="day-title">Wednesday - Podcast Day</div>
+                        <div class="day-date">Primary Focus: Podcast Research/Recording + Medium Blog</div>
+                    </div>
+                    <div class="day-focus">
+                        <span class="focus-tag podcast">Podcast</span>
+                        <span class="focus-tag medium">Medium</span>
+                    </div>
+                </div>
+                <div class="day-body">
+                    <div class="time-block">
+                        <div class="time-slot">6:00 - 6:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Morning Engagement
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                            </div>
+                            <div class="task-description">
+                                Quick engagement round across platforms.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">6:30 - 8:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Podcast Research & Preparation
+                                <span class="task-platform" style="background: rgba(120, 86, 255, 0.2); color: #7856ff;">Podcast</span>
+                            </div>
+                            <div class="task-description">
+                                Research and prepare for upcoming podcast episode (1 every 10 days cycle).
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Week 1: Research Report creation (see PODCAST.md template)</li>
+                                <li>Week 1: Outline episode structure</li>
+                                <li>Week 2: Record podcast (or during Week 1 if guest available)</li>
+                                <li>Week 2: Edit and prepare clips</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">8:30 - 10:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Medium Blog #2 (or #3)
+                                <span class="task-platform" style="background: rgba(0, 171, 108, 0.2); color: #00ab6c;">Medium</span>
+                            </div>
+                            <div class="task-description">
+                                Write your second Medium blog of the week.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Consider: Topics from podcast research</li>
+                                <li>Cross-pollinate: Ideas between formats</li>
+                                <li>SEO: Custom title + meta description</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:00 - 10:45</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Reddit Posts + LinkedIn Post
+                                <span class="task-platform" style="background: rgba(255, 69, 0, 0.2); color: #ff4500;">Reddit</span>
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                            </div>
+                            <div class="task-description">
+                                Daily Reddit presence + LinkedIn short post.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:45 - 11:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Twitter Replies
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Complete daily 30+ reply target.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tips-panel">
+                        <div class="tips-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            Wednesday Pro Tips (Podcast Focus)
+                        </div>
+                        <ul class="tips-list">
+                            <li>Audio quality is #1 priority - 64% leave due to poor audio</li>
+                            <li>One research report can fuel: podcast + blogs + threads + clips</li>
+                            <li>Video podcasts now expected - Gen Z prefers video for context</li>
+                            <li>Target consumption rate: Get as close to 100% as possible</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thursday -->
+        <div id="thursday" class="tab-content">
+            <div class="day-card">
+                <div class="day-header">
+                    <div>
+                        <div class="day-title">Thursday - Twitter & LinkedIn Focus</div>
+                        <div class="day-date">Primary Focus: Twitter Article + LinkedIn Article + Thread</div>
+                    </div>
+                    <div class="day-focus">
+                        <span class="focus-tag twitter">Twitter</span>
+                        <span class="focus-tag linkedin">LinkedIn</span>
+                    </div>
+                </div>
+                <div class="day-body">
+                    <div class="time-block">
+                        <div class="time-slot">6:00 - 6:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Morning Engagement
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Heavy Twitter engagement day - warm up the algorithm.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">6:30 - 8:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Twitter Article (Weekly)
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Write your weekly Twitter long-form article (Premium feature).
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Length: 1,500-2,500 words optimal</li>
+                                <li>Headline: Clear value proposition</li>
+                                <li>Format: Headers, short paragraphs, images</li>
+                                <li>CTA: Newsletter signup or follow</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">8:00 - 9:15</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                LinkedIn Article #2
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                            </div>
+                            <div class="task-description">
+                                Write second LinkedIn article of the week.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Focus: Thought leadership on industry questions</li>
+                                <li>SEO: Optimize for LinkedIn and Google search</li>
+                                <li>Engagement: End with discussion question</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">9:15 - 10:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Twitter Thread #2
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Create second thread of the week. Can repurpose LinkedIn article.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Structure: 8-12 tweets (47% better than shorter)</li>
+                                <li>Hook: 4-part formula - Bold + Tension + Twist + Credibility</li>
+                                <li>Specificity: "12,847 followers in 63 days" > "grew quickly"</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:00 - 10:45</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Reddit Posts + LinkedIn Post
+                                <span class="task-platform" style="background: rgba(255, 69, 0, 0.2); color: #ff4500;">Reddit</span>
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                            </div>
+                            <div class="task-description">
+                                Daily Reddit presence + LinkedIn short post.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:45 - 11:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Twitter Replies
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Complete daily 30+ reply target.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tips-panel">
+                        <div class="tips-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            Thursday Pro Tips
+                        </div>
+                        <ul class="tips-list">
+                            <li>Twitter threads get 3x more engagement than single tweets</li>
+                            <li>94% of threads get <10 retweets - hook determines 80-90% of success</li>
+                            <li>Premium Twitter accounts get 4x visibility boost for in-network content</li>
+                            <li>LinkedIn older posts (2-3 weeks) can resurface if highly relevant</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Friday -->
+        <div id="friday" class="tab-content">
+            <div class="day-card">
+                <div class="day-header">
+                    <div>
+                        <div class="day-title">Friday - Video Batch Day</div>
+                        <div class="day-date">Primary Focus: YouTube Shorts Batch + Reddit Deep Posts</div>
+                    </div>
+                    <div class="day-focus">
+                        <span class="focus-tag youtube">YouTube</span>
+                        <span class="focus-tag reddit">Reddit</span>
+                    </div>
+                </div>
+                <div class="day-body">
+                    <div class="time-block">
+                        <div class="time-slot">6:00 - 6:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Morning Engagement
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Start with engagement warm-up.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">6:30 - 9:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                YouTube Shorts Batch (3 Videos)
+                                <span class="task-platform" style="background: rgba(255, 0, 0, 0.2); color: #ff4444;">YouTube</span>
+                            </div>
+                            <div class="task-description">
+                                Batch record 3 YouTube Shorts. Focus on quantity + quality.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Plan: List 3 quick-hit topics before recording</li>
+                                <li>Setup: Same background, same lighting = faster production</li>
+                                <li>Hook variety: Use different hook templates for each</li>
+                                <li>Edit: Keep cuts tight, every 3-5 seconds</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">9:00 - 10:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Reddit Deep Posts
+                                <span class="task-platform" style="background: rgba(255, 69, 0, 0.2); color: #ff4500;">Reddit</span>
+                            </div>
+                            <div class="task-description">
+                                Create 2 higher-effort Reddit posts with real value.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Personal experience posts: "I did X and here's what happened"</li>
+                                <li>Resource compilations: Tool lists, guides</li>
+                                <li>Industry insights: Behind-the-scenes knowledge</li>
+                                <li>Stay engaged: Respond to comments for 30+ min</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:00 - 10:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                LinkedIn Post
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                            </div>
+                            <div class="task-description">
+                                End-of-week LinkedIn post - can be reflection or weekend value.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:30 - 11:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Twitter Replies + Week Review
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Complete replies + quick review of week's performance.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tips-panel">
+                        <div class="tips-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            Friday Pro Tips
+                        </div>
+                        <ul class="tips-list">
+                            <li>Batch recording Shorts = 3x more efficient than one at a time</li>
+                            <li>Reddit posts can remain active for months or years - invest in quality</li>
+                            <li>Shorts can go viral days/weeks after posting - don't stress timing</li>
+                            <li>LinkedIn: Friday mornings only - engagement drops for weekend</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saturday -->
+        <div id="saturday" class="tab-content">
+            <div class="day-card">
+                <div class="day-header">
+                    <div>
+                        <div class="day-title">Saturday - Catch-Up & Batch Day</div>
+                        <div class="day-date">Primary Focus: Shorts + Thread + Engagement Batch</div>
+                    </div>
+                    <div class="day-focus">
+                        <span class="focus-tag youtube">YouTube</span>
+                        <span class="focus-tag twitter">Twitter</span>
+                    </div>
+                </div>
+                <div class="day-body">
+                    <div class="time-block">
+                        <div class="time-slot">6:00 - 6:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Morning Engagement
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Weekend engagement - often lower competition.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">6:30 - 8:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                YouTube Shorts (2 Videos)
+                                <span class="task-platform" style="background: rgba(255, 0, 0, 0.2); color: #ff4444;">YouTube</span>
+                            </div>
+                            <div class="task-description">
+                                Complete 2 more Shorts to hit weekly 7-10 target.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">8:00 - 9:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Twitter Thread #3 (if needed)
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Third thread of the week if targeting 3/week.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">9:00 - 10:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Batch Engagement Session
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                                <span class="task-platform" style="background: rgba(0, 119, 181, 0.2); color: #0077b5;">LinkedIn</span>
+                            </div>
+                            <div class="task-description">
+                                Deep engagement session - build relationships.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Twitter: 40+ quality replies</li>
+                                <li>LinkedIn: 15+ thoughtful comments</li>
+                                <li>Focus: Reply-to-reply conversations (75x multiplier)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:30 - 11:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Reddit Posts
+                                <span class="task-platform" style="background: rgba(255, 69, 0, 0.2); color: #ff4500;">Reddit</span>
+                            </div>
+                            <div class="task-description">
+                                Daily Reddit presence.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tips-panel">
+                        <div class="tips-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            Saturday Pro Tips
+                        </div>
+                        <ul class="tips-list">
+                            <li>Weekend Twitter = lower competition, sometimes higher engagement</li>
+                            <li>Batch engagement builds real relationships over time</li>
+                            <li>Review week's analytics - what performed best?</li>
+                            <li>Reddit weekends can be quieter - good for deep-dive posts</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sunday -->
+        <div id="sunday" class="tab-content">
+            <div class="day-card">
+                <div class="day-header">
+                    <div>
+                        <div class="day-title">Sunday - Planning & Prep Day</div>
+                        <div class="day-date">Primary Focus: Week Planning + Medium Blog Draft + Light Content</div>
+                    </div>
+                    <div class="day-focus">
+                        <span class="focus-tag medium">Planning</span>
+                        <span class="focus-tag youtube">YouTube</span>
+                    </div>
+                </div>
+                <div class="day-body">
+                    <div class="time-block">
+                        <div class="time-slot">6:00 - 6:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Light Engagement
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Casual Sunday engagement - maintain presence.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">6:30 - 8:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Week Planning Session
+                                <span class="task-platform" style="background: rgba(120, 86, 255, 0.2); color: #7856ff;">Planning</span>
+                            </div>
+                            <div class="task-description">
+                                Plan the entire upcoming week's content.
+                            </div>
+                            <ul class="task-checklist">
+                                <li>Review: What performed best last week?</li>
+                                <li>Topics: Map out topics for all blogs/articles</li>
+                                <li>Shorts: List 7-10 Short ideas</li>
+                                <li>Threads: Outline 2-3 thread topics</li>
+                                <li>Reddit: Identify target subreddits and angles</li>
+                                <li>Podcast: Check if recording week</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">8:30 - 10:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Medium Blog Draft (For Monday)
+                                <span class="task-platform" style="background: rgba(0, 171, 108, 0.2); color: #00ab6c;">Medium</span>
+                            </div>
+                            <div class="task-description">
+                                Get a head start on Monday's blog - at least outline + rough draft.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:00 - 10:30</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                YouTube Short (1 Video)
+                                <span class="task-platform" style="background: rgba(255, 0, 0, 0.2); color: #ff4444;">YouTube</span>
+                            </div>
+                            <div class="task-description">
+                                Complete final Short of the week.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-block">
+                        <div class="time-slot">10:30 - 11:00</div>
+                        <div class="task-details">
+                            <div class="task-title">
+                                Reddit + Twitter Replies
+                                <span class="task-platform" style="background: rgba(255, 69, 0, 0.2); color: #ff4500;">Reddit</span>
+                                <span class="task-platform" style="background: rgba(29, 155, 240, 0.2); color: #1d9bf0;">Twitter</span>
+                            </div>
+                            <div class="task-description">
+                                Light Sunday presence on both platforms.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tips-panel">
+                        <div class="tips-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            Sunday Pro Tips
+                        </div>
+                        <ul class="tips-list">
+                            <li>Planning ahead = smoother week, less decision fatigue</li>
+                            <li>Review analytics every week - double down on what works</li>
+                            <li>Pre-drafting Monday's content = hit the ground running</li>
+                            <li>Sunday evening: Schedule Monday morning posts if possible</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Platform Guides Tab -->
+        <div id="guides" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Quick Reference Platform Guides</h2>
+            <div class="platform-guides">
+                <!-- YouTube Guide -->
+                <div class="platform-guide">
+                    <div class="platform-guide-header">
+                        <div class="platform-icon youtube">▶️</div>
+                        <div>
+                            <h3>YouTube</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem;">7-10 Shorts/week, 1 Podcast/10 days</p>
+                        </div>
+                    </div>
+                    <div class="platform-guide-body">
+                        <div class="guide-section">
+                            <h4>Shorts Essentials</h4>
+                            <ul>
+                                <li>Length: 15-35 seconds optimal</li>
+                                <li>Hook: First 3 seconds critical</li>
+                                <li>Format: Vertical 9:16</li>
+                                <li>Target: 70%+ viewer retention</li>
+                            </ul>
+                        </div>
+                        <div class="guide-section">
+                            <h4>Hook Templates</h4>
+                            <ul>
+                                <li>"Stop doing [X]. Do this instead."</li>
+                                <li>"99% of people get this wrong"</li>
+                                <li>"I probably shouldn't share this, but..."</li>
+                                <li>"Here's how to fix [X] in 60 seconds"</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Twitter Guide -->
+                <div class="platform-guide">
+                    <div class="platform-guide-header">
+                        <div class="platform-icon twitter">𝕏</div>
+                        <div>
+                            <h3>Twitter/X</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem;">30+ replies/day, 2-3 threads/week, 1 article/week</p>
+                        </div>
+                    </div>
+                    <div class="platform-guide-body">
+                        <div class="guide-section">
+                            <h4>Thread Essentials</h4>
+                            <ul>
+                                <li>Length: 8-12 tweets optimal</li>
+                                <li>Hook determines 80-90% of success</li>
+                                <li>Include "🧵" signal in first tweet</li>
+                                <li>End with engagement question</li>
+                            </ul>
+                        </div>
+                        <div class="guide-section">
+                            <h4>Reply Strategy</h4>
+                            <ul>
+                                <li>Reply within 15 min of original</li>
+                                <li>Reply-to-reply = 75x multiplier</li>
+                                <li>Never generic praise</li>
+                                <li>First 2 hours determine everything</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LinkedIn Guide -->
+                <div class="platform-guide">
+                    <div class="platform-guide-header">
+                        <div class="platform-icon linkedin">in</div>
+                        <div>
+                            <h3>LinkedIn</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem;">1 video/week, 2 articles/week, 3-5 posts/week</p>
+                        </div>
+                    </div>
+                    <div class="platform-guide-body">
+                        <div class="guide-section">
+                            <h4>Video Essentials</h4>
+                            <ul>
+                                <li>Length: 30-90 seconds optimal</li>
+                                <li>Format: Square (1:1) = 30% more engagement</li>
+                                <li>CAPTIONS MANDATORY (85% watch muted)</li>
+                                <li>Custom thumbnail always</li>
+                            </ul>
+                        </div>
+                        <div class="guide-section">
+                            <h4>Post Tips</h4>
+                            <ul>
+                                <li>Golden Hour: First 60-90 min critical</li>
+                                <li>Use white space generously</li>
+                                <li>Thread comments = highest value</li>
+                                <li>Document posts = 2-3x dwell time</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medium Guide -->
+                <div class="platform-guide">
+                    <div class="platform-guide-header">
+                        <div class="platform-icon medium">M</div>
+                        <div>
+                            <h3>Medium</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem;">2-3 blogs/week</p>
+                        </div>
+                    </div>
+                    <div class="platform-guide-body">
+                        <div class="guide-section">
+                            <h4>Blog Essentials</h4>
+                            <ul>
+                                <li>Length: 800-1,500 words typical</li>
+                                <li>Hook: First 3 lines critical</li>
+                                <li>Subheadings every 200-300 words</li>
+                                <li>Use 5 tags from official directory</li>
+                            </ul>
+                        </div>
+                        <div class="guide-section">
+                            <h4>SEO Tips</h4>
+                            <ul>
+                                <li>Custom SEO title in Story Settings</li>
+                                <li>External traffic now counts (Oct 2025)</li>
+                                <li>Keywords in title + first 100 words</li>
+                                <li>Evergreen content performs long-term</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reddit Guide -->
+                <div class="platform-guide">
+                    <div class="platform-guide-header">
+                        <div class="platform-icon reddit">🤖</div>
+                        <div>
+                            <h3>Reddit</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem;">1-2 posts/day</p>
+                        </div>
+                    </div>
+                    <div class="platform-guide-body">
+                        <div class="guide-section">
+                            <h4>Core Rules</h4>
+                            <ul>
+                                <li>90/10 Rule: 90% value, 10% promotion max</li>
+                                <li>Lurk before posting (learn culture)</li>
+                                <li>Every subreddit is different</li>
+                                <li>Authenticity is non-negotiable</li>
+                            </ul>
+                        </div>
+                        <div class="guide-section">
+                            <h4>What Works</h4>
+                            <ul>
+                                <li>Personal experience posts</li>
+                                <li>Resource compilations</li>
+                                <li>Industry insights</li>
+                                <li>Stay engaged in comments</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Podcast Guide -->
+                <div class="platform-guide">
+                    <div class="platform-guide-header">
+                        <div class="platform-icon podcast">🎙️</div>
+                        <div>
+                            <h3>Podcast</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem;">1 episode/10 days (~3/month)</p>
+                        </div>
+                    </div>
+                    <div class="platform-guide-body">
+                        <div class="guide-section">
+                            <h4>Production Essentials</h4>
+                            <ul>
+                                <li>Audio quality = #1 priority</li>
+                                <li>Video now expected (Gen Z preference)</li>
+                                <li>Research report template in PODCAST.md</li>
+                                <li>Target: 100% consumption rate</li>
+                            </ul>
+                        </div>
+                        <div class="guide-section">
+                            <h4>Promotion</h4>
+                            <ul>
+                                <li>Create 30-60 second clips</li>
+                                <li>Repurpose for Shorts/Reels</li>
+                                <li>Cross-promote with guests</li>
+                                <li>Full transcripts = SEO gold</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checklist Tab -->
+        <div id="checklist" class="tab-content">
+            <div class="progress-section">
+                <div class="progress-header">
+                    <h2 class="progress-title">Weekly Progress Tracker</h2>
+                    <button class="reset-btn" onclick="resetProgress()">Reset Week</button>
+                </div>
+                <div class="progress-grid">
+                    <div class="progress-item">
+                        <div class="progress-label">Medium Blogs (2-3/week)</div>
+                        <div class="progress-bar"><div class="progress-fill" id="progress-medium" style="width: 0%"></div></div>
+                        <div class="progress-text"><span id="count-medium">0</span>/3</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">Twitter Threads (2-3/week)</div>
+                        <div class="progress-bar"><div class="progress-fill" id="progress-threads" style="width: 0%"></div></div>
+                        <div class="progress-text"><span id="count-threads">0</span>/3</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">Twitter Article (1/week)</div>
+                        <div class="progress-bar"><div class="progress-fill" id="progress-article" style="width: 0%"></div></div>
+                        <div class="progress-text"><span id="count-article">0</span>/1</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">YouTube Shorts (7-10/week)</div>
+                        <div class="progress-bar"><div class="progress-fill" id="progress-shorts" style="width: 0%"></div></div>
+                        <div class="progress-text"><span id="count-shorts">0</span>/10</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">LinkedIn Video (1/week)</div>
+                        <div class="progress-bar"><div class="progress-fill" id="progress-livideo" style="width: 0%"></div></div>
+                        <div class="progress-text"><span id="count-livideo">0</span>/1</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">LinkedIn Articles (2/week)</div>
+                        <div class="progress-bar"><div class="progress-fill" id="progress-liarticles" style="width: 0%"></div></div>
+                        <div class="progress-text"><span id="count-liarticles">0</span>/2</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">LinkedIn Posts (3-5/week)</div>
+                        <div class="progress-bar"><div class="progress-fill" id="progress-liposts" style="width: 0%"></div></div>
+                        <div class="progress-text"><span id="count-liposts">0</span>/5</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">Reddit Posts (7-14/week)</div>
+                        <div class="progress-bar"><div class="progress-fill" id="progress-reddit" style="width: 0%"></div></div>
+                        <div class="progress-text"><span id="count-reddit">0</span>/14</div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 style="margin: 30px 0 20px;">Full Week Checklist</h2>
+
+            <!-- Accordion Checklists -->
+            <div class="accordion open">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span class="accordion-title">
+                        <span class="focus-tag medium">Medium</span>
+                        Medium Blogs (2-3/week)
+                    </span>
+                    <svg class="accordion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <div class="checklist-items">
+                            <div class="checklist-item" onclick="toggleCheck(this, 'medium')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Medium Blog #1 (Monday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'medium')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Medium Blog #2 (Wednesday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'medium')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Medium Blog #3 (Optional)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span class="accordion-title">
+                        <span class="focus-tag twitter">Twitter</span>
+                        Twitter Content
+                    </span>
+                    <svg class="accordion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <div class="checklist-items">
+                            <div class="checklist-item" onclick="toggleCheck(this, 'threads')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Twitter Thread #1 (Monday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'threads')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Twitter Thread #2 (Thursday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'threads')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Twitter Thread #3 (Saturday - Optional)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'article')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Twitter Article (Thursday)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span class="accordion-title">
+                        <span class="focus-tag youtube">YouTube</span>
+                        YouTube Shorts (7-10/week)
+                    </span>
+                    <svg class="accordion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <div class="checklist-items">
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #1 (Monday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #2 (Monday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #3 (Tuesday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #4 (Tuesday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #5 (Friday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #6 (Friday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #7 (Friday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #8 (Saturday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #9 (Saturday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'shorts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Short #10 (Sunday)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span class="accordion-title">
+                        <span class="focus-tag linkedin">LinkedIn</span>
+                        LinkedIn Content
+                    </span>
+                    <svg class="accordion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <div class="checklist-items">
+                            <div class="checklist-item" onclick="toggleCheck(this, 'livideo')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">LinkedIn Long Video (Tuesday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'liarticles')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">LinkedIn Article #1 (Tuesday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'liarticles')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">LinkedIn Article #2 (Thursday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'liposts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">LinkedIn Post #1 (Tuesday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'liposts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">LinkedIn Post #2 (Wednesday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'liposts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">LinkedIn Post #3 (Thursday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'liposts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">LinkedIn Post #4 (Friday)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'liposts')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">LinkedIn Post #5 (Optional)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span class="accordion-title">
+                        <span class="focus-tag reddit">Reddit</span>
+                        Reddit Posts (7-14/week)
+                    </span>
+                    <svg class="accordion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <div class="checklist-items">
+                            <div class="checklist-item" onclick="toggleCheck(this, 'reddit')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Monday Posts (1-2)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'reddit')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Tuesday Posts (1-2)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'reddit')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Wednesday Posts (1-2)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'reddit')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Thursday Posts (1-2)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'reddit')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Friday Posts (1-2)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'reddit')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Saturday Posts (1-2)</span>
+                            </div>
+                            <div class="checklist-item" onclick="toggleCheck(this, 'reddit')">
+                                <div class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                                <span class="item-text">Sunday Posts (1-2)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.dataset.tab;
+                switchTab(tabId);
+            });
+        });
+
+        function switchTab(tabId) {
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Checklist functionality
+        const progressCounts = {
+            medium: 0,
+            threads: 0,
+            article: 0,
+            shorts: 0,
+            livideo: 0,
+            liarticles: 0,
+            liposts: 0,
+            reddit: 0
+        };
+
+        const progressTargets = {
+            medium: 3,
+            threads: 3,
+            article: 1,
+            shorts: 10,
+            livideo: 1,
+            liarticles: 2,
+            liposts: 5,
+            reddit: 14
+        };
+
+        // Load from localStorage
+        function loadProgress() {
+            const saved = localStorage.getItem('contentProgress');
+            if (saved) {
+                const data = JSON.parse(saved);
+                Object.assign(progressCounts, data.counts || {});
+
+                // Restore checked items
+                document.querySelectorAll('.checklist-item').forEach((item, index) => {
+                    if (data.checked && data.checked[index]) {
+                        item.classList.add('completed');
+                    }
+                });
+
+                updateAllProgress();
+            }
+        }
+
+        // Save to localStorage
+        function saveProgress() {
+            const checked = [];
+            document.querySelectorAll('.checklist-item').forEach(item => {
+                checked.push(item.classList.contains('completed'));
+            });
+
+            localStorage.setItem('contentProgress', JSON.stringify({
+                counts: progressCounts,
+                checked: checked
+            }));
+        }
+
+        function toggleCheck(element, category) {
+            element.classList.toggle('completed');
+
+            if (category) {
+                if (element.classList.contains('completed')) {
+                    progressCounts[category]++;
+                } else {
+                    progressCounts[category]--;
+                }
+                updateProgress(category);
+            }
+
+            saveProgress();
+        }
+
+        function updateProgress(category) {
+            const count = progressCounts[category];
+            const target = progressTargets[category];
+            const percentage = Math.min((count / target) * 100, 100);
+
+            document.getElementById(`progress-${category}`).style.width = percentage + '%';
+            document.getElementById(`count-${category}`).textContent = count;
+        }
+
+        function updateAllProgress() {
+            Object.keys(progressCounts).forEach(category => {
+                updateProgress(category);
+            });
+        }
+
+        function resetProgress() {
+            if (confirm('Reset all progress for this week?')) {
+                Object.keys(progressCounts).forEach(key => {
+                    progressCounts[key] = 0;
+                });
+
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    item.classList.remove('completed');
+                });
+
+                updateAllProgress();
+                saveProgress();
+            }
+        }
+
+        // Accordion functionality
+        function toggleAccordion(header) {
+            const accordion = header.parentElement;
+            accordion.classList.toggle('open');
+        }
+
+        // Mark today's card
+        function markToday() {
+            const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            const today = days[new Date().getDay()];
+
+            document.querySelectorAll('.weekly-day').forEach((day, index) => {
+                if (days[(index + 1) % 7] === today) {
+                    day.classList.add('today');
+                }
+            });
+        }
+
+        // Initialize
+        loadProgress();
+        markToday();
+    </script>
+</body>
+</html>
